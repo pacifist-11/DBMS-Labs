@@ -1,0 +1,86 @@
+openapi: 3.0.0
+info:
+  title: BookFlow Semantic Search API
+  description: OpenAPI 3.0 contract specification for the BookFlow Intelligent Catalog microservice.
+  version: 1.0.0
+paths:
+  /v1/books/search:
+    get:
+      summary: Perform semantic vector search on the library catalog
+      description: Captures query strings, matches books semantically using vector embeddings, and returns similar books.
+      operationId: searchBooks
+      parameters:
+        - name: q
+          in: query
+          description: Text-based search query representing search themes (e.g. "Stories about space").
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: Maximum number of search records to return.
+          required: false
+          schema:
+            type: integer
+            default: 3
+            minimum: 1
+            maximum: 50
+      responses:
+        '200':
+          description: Successful search results matching the query.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookSearchResponse'
+        '400':
+          description: Invalid request parameters supplied (e.g. empty query 'q').
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    BookSearchResponse:
+      type: object
+      required:
+        - id
+        - title
+        - isbn
+        - published_year
+        - similarity_score
+      properties:
+        id:
+          type: integer
+          example: 5
+        title:
+          type: string
+          example: The Martian
+        isbn:
+          type: string
+          example: "9780553418026"
+        published_year:
+          type: integer
+          example: 2014
+        similarity_score:
+          type: number
+          format: float
+          description: Cosine similarity matching score (closer to 1.0 is a stronger match).
+          example: 0.985
+    ErrorResponse:
+      type: object
+      required:
+        - status
+        - error
+        - message
+      properties:
+        status:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: Bad Request
+        message:
+          type: string
+          example: "Query parameter 'q' is mandatory and cannot be empty."
